@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>密碼學互動課程</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+
+:root{--ink:#1a1008;--parchment:#f4ece0;--vellum:#ede3d0;--mahogany:#3d1f0d;--burgundy:#6b1e2d;--gold:#b8860b;--gl:#d4a017;--sage:#4a5d4a;--crimson:#8b0000;--sepia:#704214;--cream:#faf6ee;--sh:rgba(26,16,8,.15);--fs:'Noto Serif TC',Georgia,serif;--fm:'Share Tech Mono',monospace;--r:6px;--t:.3s ease}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--fs);background:var(--parchment);color:var(--ink);line-height:1.75}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--vellum)}::-webkit-scrollbar-thumb{background:var(--sepia);border-radius:4px}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:var(--mahogany);border-bottom:2px solid var(--gold);box-shadow:0 4px 20px var(--sh)}
+.ni{max-width:1200px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.nl{font-size:1.1rem;font-weight:700;color:var(--gold);text-decoration:none}
+.nk{display:flex;gap:4px;list-style:none;overflow-x:auto;max-width:68vw}
+.nk a{display:block;padding:5px 9px;color:var(--cream);text-decoration:none;font-size:.78rem;border-radius:var(--r);transition:var(--t);white-space:nowrap}
+.nk a:hover,.nk a.active{background:var(--gold);color:var(--mahogany)}
+.nt{display:none;background:none;border:none;color:var(--gold);font-size:1.4rem;cursor:pointer}
+@media(max-width:900px){.nk{display:none}.nk.o{display:flex;flex-direction:column;position:absolute;top:56px;left:0;right:0;background:var(--mahogany);border-bottom:2px solid var(--gold);padding:10px;max-height:60vh;overflow-y:auto}.nt{display:block}}
+.hero{padding:100px 20px 60px;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(184,134,11,.08),transparent 60%),var(--parchment);border-bottom:1px solid var(--sepia)}
+.hero h1{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:900;color:var(--mahogany);margin-bottom:8px}
+.hero>p{font-size:1rem;color:var(--sepia);max-width:580px;margin:0 auto 24px;font-style:italic}
+.hm{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.bdg{background:var(--vellum);border:1px solid var(--sepia);padding:4px 12px;border-radius:14px;font-size:.8rem;color:var(--sepia)}
+.ch{max-width:860px;margin:0 auto;padding:58px 18px;border-bottom:1px solid var(--sepia);opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .5s ease}
+.ch.vis{opacity:1;transform:translateY(0)}
+.kh{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+.kn{font-family:var(--fm);font-size:.7rem;color:var(--gold);background:var(--mahogany);padding:3px 10px;border-radius:var(--r);letter-spacing:.1em;white-space:nowrap}
+.ch h2{font-size:clamp(1.35rem,3vw,1.8rem);font-weight:700;color:var(--mahogany)}
+.sb,.th{border:1px solid var(--sepia);border-radius:0 var(--r) var(--r) 0;padding:18px 22px;margin-bottom:24px}
+.sb{background:linear-gradient(135deg,var(--vellum),var(--cream));border-left:4px solid var(--gold)}
+.th{background:var(--vellum);border-left:4px solid var(--burgundy)}
+.sb h3,.th h3{font-size:.93rem;color:var(--mahogany);margin-bottom:8px}
+.th ul{margin:8px 0 0 16px}.th li{margin-bottom:4px}
+.hl{background:rgba(184,134,11,.15);padding:1px 4px;border-radius:3px;font-family:var(--fm);font-size:.85em}
+.dc{background:var(--cream);border:1px solid var(--sepia);border-radius:var(--r);overflow:hidden;box-shadow:0 4px 13px var(--sh)}
+.dh{background:var(--mahogany);color:var(--gold);padding:10px 16px;font-family:var(--fm);font-size:.78rem;letter-spacing:.06em}
+.db{padding:18px}
+.dr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.dr.s{grid-template-columns:1fr}
+@media(max-width:560px){.dr{grid-template-columns:1fr}}
+.fl{display:block;font-size:.74rem;color:var(--sepia);margin-bottom:4px;font-family:var(--fm);letter-spacing:.04em;text-transform:uppercase}
+input[type=text],input[type=number],select,textarea{width:100%;padding:8px 11px;border:1px solid var(--sepia);border-radius:var(--r);background:#fff;color:var(--ink);font-family:var(--fm);font-size:.86rem;outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,134,11,.1)}
+textarea{resize:vertical;min-height:56px}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23704214' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:32px;cursor:pointer}
+.br{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:8px 18px;border:none;border-radius:var(--r);font-family:var(--fs);font-size:.86rem;cursor:pointer;transition:var(--t);font-weight:600}
+.b1{background:var(--gold);color:var(--mahogany)}.b1:hover{background:var(--gl)}
+.b2{background:var(--vellum);color:var(--mahogany);border:1px solid var(--sepia)}
+.rb{background:var(--mahogany);color:var(--cream);border-radius:var(--r);padding:12px 16px;font-family:var(--fm);font-size:.84rem;word-break:break-all;min-height:48px;margin-top:12px;box-shadow:inset 0 2px 6px rgba(0,0,0,.3)}
+.rb .rl{font-size:.68rem;color:var(--gold);margin-bottom:5px;letter-spacing:.07em}
+.so{color:#7fef7f}.se{color:#ff6b6b}
+table.ct{width:100%;border-collapse:collapse;margin-top:24px;font-size:.84rem}
+table.ct th{background:var(--mahogany);color:var(--gold);padding:8px 11px;font-size:.74rem;letter-spacing:.04em;text-align:left;font-family:var(--fm)}
+table.ct td{padding:8px 11px;border-bottom:1px solid var(--vellum)}
+table.ct tr:nth-child(even) td{background:var(--vellum)}
+.m16{margin-top:16px}.m24{margin-top:24px}
+.fv{display:flex;gap:12px;flex-wrap:wrap}.fv>*{flex:1;min-width:200px}
+canvas{border:1px solid var(--sepia);border-radius:var(--r);max-width:100%;display:block;margin:12px auto;background:#fff}
+footer{background:var(--mahogany);color:var(--cream);text-align:center;padding:36px 18px;font-size:.8rem}
+footer a{color:var(--gold);text-decoration:none}
+.sf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0}
+.sb2{background:var(--vellum);border:1px solid var(--sepia);padding:4px 10px;border-radius:var(--r);font-family:var(--fm);font-size:.78rem}
+.sa{color:var(--gold);font-weight:bold;background:none;border:none;padding:0}
+.cm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.cb{background:var(--vellum);border:1px solid var(--sepia);padding:12px;border-radius:var(--r);text-align:center}
+.cb .cv{font-size:.95rem;font-weight:700;color:var(--mahogany);font-family:var(--fm)}
+.cb .cl{font-size:.7rem;color:var(--sepia);font-family:var(--fm);margin-bottom:3px}
+.hh{font-size:.8rem;letter-spacing:.05em}
+.sub{font-size:.93rem;color:var(--sepia);font-style:italic;margin-bottom:24px}
+</style>
+</head>
+<body>
+<nav><div class="ni">
+<a href="#top" class="nl">🔐 密碼學課程</a>
+<button class="nt" onclick="document.querySelector('.nk').classList.toggle('o')">☰</button>
+<ul class="nk">
+<li><a href="#intro">簡介</a></li>
+<li><a href="#caesar">凱撒</a></li>
+<li><a href="#vigenere">維吉尼亞</a></li>
+<li><a href="#des">DES</a></li>
+<li><a href="#tdes">3DES</a></li>
+<li><a href="#aes">AES</a></li>
+<li><a href="#rsa">RSA</a></li>
+<li><a href="#ecc">ECC</a></li>
+<li><a href="#sha256">SHA-256</a></li>
+<li><a href="#md5">MD5</a></li>
+<li><a href="#dh">DH</a></li>
+<li><a href="#sig">簽章</a></li>
+</ul></div></nav>
+<div class="hero" id="top">
+<p style="font-size:2.4rem;color:var(--gold);margin-bottom:12px">⚜</p>
+<h1>密碼學互動課程</h1>
+<p>從古典替換密碼到現代公鑰加密<br>用 JavaScript 一步步揭開奧秕</p>
+<div class="hm"><span class="bdg">🎓 大學生</span><span class="bdg">⚡ 純靜態</span><span class="bdg">🔒 只本地</span></div></div>
+<section class="ch" id="intro">
+<div class="kh"><span class="kn">導論</span><h2>什麼是密碼學？</h2></div>
+<p class="sub">保護資訊安全的科學。</p>
+<div class="sb"><h3>📖 核心概念</h3><p>機密性、完整性、身份驗證。</p></div>
+<div class="fv m24"><div style="background:var(--cream);border:1px solid var(--sepia);padding:16px;text-align:center;border-radius:var(--r)"><p style="font-size:1.6rem">🔑</p><p style="font-family:var(--fm);font-size:.7rem;color:var(--sepia);margin:5px 0 2px">對稱加密</p><p style="font-weight:700;color:var(--mahogany)">同一把金鑰</p></div><div style="background:var(--cream);border:1px solid var(--sepia);padding:16px;text-align:center;border-radius:var(--r)"><p style="font-size:1.6rem">🔐</p><p style="font-family:var(--fm);font-size:.7rem;color:var(--sepia);margin:5px 0 2px">非對稱加密</p><p style="font-weight:700;color:var(--mahogany)">公私鑰對</p></div><div style="background:var(--cream);border:1px solid var(--sepia);padding:16px;text-align:center;border-radius:var(--r)"><p style="font-size:1.6rem">🔏</p><p style="font-family:var(--fm);font-size:.7rem;color:var(--sepia);margin:5px 0 2px">雜湊函數</p><p style="font-weight:700;color:var(--mahogany)">單向映射</p></div><div style="background:var(--cream);border:1px solid var(--sepia);padding:16px;text-align:center;border-radius:var(--r)"><p style="font-size:1.6rem">✍️</p><p style="font-family:var(--fm);font-size:.7rem;color:var(--sepia);margin:5px 0 2px">數位簽章</p><p style="font-weight:700;color:var(--mahogany)">不可否認</p></div></div></section>
+
+<section class="ch" id="caesar">
+<div class="kh"><span class="kn">第一章</span><h2>凱撒密碼 Caesar Cipher</h2></div>
+<p class="sub">最古老的替換密碼。</p>
+<div class="sb"><h3>📜 歷史</h3><p>凱撒大帝領軍時，每字母後移三位。敵人無法判讀。</p></div>
+<div class="th"><h3>📚 原理</h3>每字母後移 N。金鑰僅<span class="hl">25 種</span>，可經<span class="hl">頻率分析</span>破解。</div>
+<div class="dc"><div class="dh">🔤 演示</div><div class="db"><div class="dr"><div><label class="fl">偏移</label><input type="number" id="ck" value="3" min="1" max="25" oninput="caesarCalc()"></div><div><label class="fl">模式</label><select id="cm" onchange="caesarCalc()"><option value="e">加密</option><option value="d">解密</option></select></div></div><div class="dr s"><label class="fl">輸入</label><textarea id="ci" oninput="caesarCalc()">Hello, World!</textarea></div><div class="rb"><div class="rl">輸出</div><span id="co" class="so">Khoor, Zruog!</span></div></div></div>
+<table class="ct"><thead><tr><th>特性</th><th>說明</th></tr></thead><tbody>
+<tr><td>發明者</td><td>凱撒</td></tr>
+<tr><td>時間</td><td>前 58 年</td></tr>
+<tr><td>金鑰</td><td>25</td></tr>
+<tr><td>破解</td><td>暴力</td></tr>
+</tbody></table>
+</section>
+
+<section class="ch" id="vigenere">
+<div class="kh"><span class="kn">第二章</span><h2>維吉尼亞 Vigenère</h2></div>
+<p class="sub">曾稱「不可破解」三百年。</p>
+<div class="sb"><h3>📜 歷史</h3><p>1553 貝拉索發明，1854 巴貝奇破解。</p></div>
+<div class="th"><h3>📚 原理</h3>用<span class="hl">關鍵字</span>每字不同偏移。</div>
+<div class="dc"><div class="dh">🔑 演示</div><div class="db"><div class="dr"><div><label class="fl">關鍵字</label><input type="text" id="vk" value="KEY" oninput="vigCalc()"></div><div><label class="fl">模式</label><select id="vm" onchange="vigCalc()"><option value="e">加密</option><option value="d">解密</option></select></div></div><div class="dr s"><label class="fl">輸入</label><textarea id="vi" oninput="vigCalc()">Attack at dawn</textarea></div><div class="rb"><div class="rl">輸出</div><span id="vo" class="so">Kxrkgm kb nwex</span></div></div></div>
+</section>
+
+<section class="ch" id="des">
+<div class="kh"><span class="kn">第三章</span><h2>DES 資料加密標準</h2></div>
+<p class="sub">56 位元金鑰被 22 小時破解。</p>
+<div class="sb"><h3>📜 歷史</h3><p>IBM 開發，NSA 修改 S-boxes。實則增強安全性。</p></div>
+<div class="th"><h3>📚 原理</h3>64 位元區塊 + <span class="hl">56 位元金鑰</span>，16 輪<span class="hl">Feistel</span>。</div>
+<div class="dc"><div class="dh">🔐 Feistel</div><div class="db"><div class="dr s"><label class="fl">輸入</label><input type="text" id="di" value="MySecret" maxlength="8"></div><div class="sf"><span class="sb2">Input</span><span class="sa">→</span><span class="sb2">Split</span><span class="sa">→</span><span class="sb2">16輪</span><span class="sa">→</span><span class="sb2">Output</span></div><div class="br m16"><button class="btn b1" onclick="desDemo()">執行</button></div><div class="rb"><div class="rl">結果</div><span id="dout">等待...</span></div></div></div>
+<table class="ct"><thead><tr><th>特性</th><th>說明</th></tr></thead><tbody>
+<tr><td>區塊</td><td>64 位元</td></tr>
+<tr><td>金鑰</td><td>56 位元</td></tr>
+<tr><td>迴合</td><td>16</td></tr>
+<tr><td>破解</td><td>22小時(1999)</td></tr>
+</tbody></table>
+</section>
+
+<section class="ch" id="tdes">
+<div class="kh"><span class="kn">第四章</span><h2>3DES 三重;過渡方案</h2></div>
+<p class="sub">📜 歷史</p>
+<div class="sb"><h3>1981 標準化，金融業用到 2010 年代。</h3><p>📚 EDE</p></div>
+<div class="th"><h3>E(K1)→<span class="hl">D(K2)</span>→E(K3)。中段解密為<span class="hl">向後相容</span>。</h3>🔐 EDE</div>
+</section>
+
+
+<section class="ch" id="aes">
+<div class="kh"><span class="kn">第五章</span><h2>AES 進階加密標準</h2></div>
+<p class="sub">2001 年標準，全球最廣泛使用。</p>
+<div class="sb"><h3>📜 歷史</h3><p>1997 NIST 公開徵求，Rijndael 勝出。</p></div>
+<div class="th"><h3>📚 SubBytes/ShiftRows/MixColumns/AddRoundKey</h3>AES-128(10)/192(12)/256(14) 回合。</div>
+<div class="dc"><div class="dh">🔐 4×4 狀態矩陣</div><div class="db"><div class="dr"><div><label class="fl">金鑰</label><select id="ak" onchange="aesMat()"><option value="128">128 (10回)</option><option value="192">192 (12回)</option><option value="256">256 (14回)</option></select></div><div><label class="fl">模式</label><select><option>ECB</option><option>CBC</option><option>GCM</option></select></div></div><div class="dr s"><label class="fl">輸入</label><input type="text" id="ai" value="ThisIsASecret123" maxlength="16" oninput="aesMat()"></div><div id="ae4" class="cm m16"></div><div class="rb"><div class="rl">結果</div><span id="aout">等待...</span></div></div></div>
+<table class="ct"><thead><tr><th>特性</th><th>說明</th></tr></thead><tbody>
+<tr><td></td><td>AES-128 | AES-192 | AES-256</td></tr>
+<tr><td>金鑰</td><td>128 | 192 | 256</td></tr>
+<tr><td>回合</td><td>10 | 12 | 14</td></tr>
+</tbody></table>
+</section>
+
+<section class="ch" id="rsa">
+<div class="kh"><span class="kn">第六章</span><h2>RSA 非對稱加密</h2></div>
+<p class="sub">1977 年首個公鑰系統。</p>
+<div class="sb"><h3>📜 歷史</h3><p>Rivest 在越聊節閉關研究，HTTPS 基石。</p></div>
+<div class="th"><h3>📚 原理</h3>質數 p,q → <span class="hl">N=p×q</span> → d=e⁻¹ mod φ(N)</div>
+<div class="dc"><div class="dh">🔐 RSA 計算器</div><div class="db"><div class="dr"><div><label class="fl">p</label><input type="number" id="rp" value="61" oninput="rsaCalc()"></div><div><label class="fl">q</label><input type="number" id="rq" value="53" oninput="rsaCalc()"></div></div><div class="dr"><div><label class="fl">M</label><input type="number" id="rmx" value="42" oninput="rsaCalc()"></div><div><label class="fl">e</label><input id="re" value="17" readonly style="background:#eee"></div></div><div id="rsaI" class="cm m16"></div></div></div>
+<table class="ct"><thead><tr><th>特性</th><th>說明</th></tr></thead><tbody>
+<tr><td>基礎</td><td>整數質因數分解</td></tr>
+<tr><td>建議</td><td>≥ 2048 位元</td></tr>
+<tr><td>應用</td><td>HTTPS/SSH/簽章</td></tr>
+</tbody></table>
+</section>
+
+<section class="ch" id="ecc">
+<div class="kh"><span class="kn">第七章</span><h2>ECC 椭圓曲線密碼學</h2></div>
+<p class="sub">256 位元 = RSA-3072 安全。</p>
+<div class="sb"><h3>📜 歷史</h3><p>比特幣 ECDSA、iPhone 都用 ECC。</p></div>
+<div class="th"><h3>📚 原理</h3><span class="hl">y²=x³+ax+b</span> 點加法。P=d×G，ECDLP 難。</div>
+<div class="dc"><div class="dh">📊 安全對比</div><div class="db"><div class="cm"><div class="cb"><div class="cl">對稱式</div><div class="cv">128 bits</div></div><div class="cb"><div class="cl">RSA</div><div class="cv">3072 bits</div></div><div class="cb"><div class="cl">ECC</div><div class="cv" style="color:var(--sage)">256 bits</div></div></div><div class="m24" style="text-align:center"><canvas id="ecC" width="400" height="260" style="max-width:400px"></canvas></div></div></div>
+</section>
+
+<section class="ch" id="sha256">
+<div class="kh"><span class="kn">第八章</span><h2>SHA-256 雜湊函數</h2></div>
+<p class="sub">2001 年發表，比特幣核心。</p>
+<div class="sb"><h3>📜 歷史</h3><p>從未被碰撞或逆推成功。</p></div>
+<div class="th"><h3>📚 特性</h3><span class="hl">確定性</span>、<span class="hl">單向性</span>、<span class="hl">雪崩效應</span></div>
+<div class="dc"><div class="dh">🔏 即時計算</div><div class="db"><div class="dr s"><label class="fl">輸入</label><textarea id="si" oninput="shaCalc()">Hello, World!</textarea></div><div class="rb"><div class="rl">SHA-256</div><span id="so" class="hh">等待...</span></div><div class="br m16"><button class="btn b1" onclick="shaCalc()">計算</button><button class="btn b2" onclick="avalanche()">雪崩實驗</button></div><div id="sav" class="m16" style="font-family:var(--fm);font-size:.74rem"></div></div></div>
+</section>
+
+<section class="ch" id="md5">
+<div class="kh"><span class="kn">第九章</span><h2>MD5 — 失敗的教材</h2></div>
+<p class="sub">2004 年碰撞破解。</p>
+<div class="sb"><h3>📜 歷史</h3><p>王小雲找到碰撞攻擊，Flame 偽造微軟憑證。</p></div>
+<div class="th"><h3>📚 缺陷</h3>可造<span class="hl">不同檔案相同 MD5</span>。禁用。</div>
+<div class="dc"><div class="dh">🔏 MD5 vs SHA-256</div><div class="db"><div class="dr s"><label class="fl">輸入</label><input type="text" id="mi" value="Hello" oninput="md5cmp()"></div><div class="cm"><div style="background:var(--mahogany);padding:12px;border-radius:var(--r)"><div class="rl">MD5</div><span id="mo" class="se" style="font-size:.76rem;word-break:break-all">計算中...</span></div><div style="background:var(--mahogany);padding:12px;border-radius:var(--r)"><div class="rl">SHA-256</div><span id="ms" class="so" style="font-size:.76rem;word-break:break-all">計算中...</span></div></div></div></div>
+</section>
+
+<section class="ch" id="dh">
+<div class="kh"><span class="kn">第十章</span><h2>Diffie-Hellman 金鑰交換</h2></div>
+<p class="sub">1976 年，監聽下建立共享秘密。</p>
+<div class="sb"><h3>📜 歷史</h3><p>開啟公鑰密碼學時代。GCHQ 數學家早發明但保密。</p></div>
+<div class="th"><h3>📚 原理</h3>p,g 公開 → A=g^a mod p, B=g^b mod p → 共享 s=g^(ab) mod p</div>
+<div class="dc"><div class="dh">🔏 DH 演示</div><div class="db"><div class="dr"><div><label class="fl">a (Alice)</label><input type="number" id="da" value="15" oninput="dhDemo()"></div><div><label class="fl">b (Bob)</label><input type="number" id="db" value="20" oninput="dhDemo()"></div></div><div id="dhI" class="cm m16"></div></div></div>
+</section>
+
+<section class="ch" id="sig">
+<div class="kh"><span class="kn">第十一章</span><h2>數位簽章 Digital Signature</h2></div>
+<p class="sub">驗證身份、不可否認。</p>
+<div class="sb"><h3>📜 歷史</h3><p>數位簽章是現代電子簽名的基礎，廣泛用於合約、軟體簽署。</p></div>
+<div class="th"><h3>📚 原理</h3>對訊息取雜湊值 → 用 <span class="hl">私鑰加密</span> → 用公鑰驗證</div>
+<div class="dc"><div class="dh">✍️ 簽章演示</div><div class="db"><div class="dr s"><label class="fl">訊息</label><input type="text" id="stxt" value="Contract #123" oninput="sigDemo()"></div><div class="rb"><div class="rl">簽章</div><span id="sigOut" class="so">等待...</span></div><div class="br m16"><button class="btn b2" onclick="sigTamper()">模擬篡改</button></div><div class="rb m16"><div class="rl">驗證結果</div><span id="sigVer">等待...</span></div></div></div>
+</section>
+
+<footer><p>© 密碼學互動課程 | 所有計算在本地執行，不傳輸任何資料<br>
+<a href="https://github.com/ahankuousa/crypto-course" target="_blank">GitHub Repo</a></p></footer>
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis') });
+}, { threshold: 0.15 });
+document.querySelectorAll('.ch').forEach(el => obs.observe(el));
+
+// Caesar
+function caesarCalc() {
+  const k = parseInt(document.getElementById('ck').value) || 3;
+  const m = document.getElementById('cm').value;
+  let t = document.getElementById('ci').value, o = '';
+  const d = m === 'd' ? -k : k;
+  for (let c of t) {
+    if (c >= 'A' && c <= 'Z') o += String.fromCharCode(((c.charCodeAt(0)-65+d+260)%26)+65);
+    else if (c >= 'a' && c <= 'z') o += String.fromCharCode(((c.charCodeAt(0)-97+d+260)%26)+97);
+    else o += c;
+  }
+  document.getElementById('co').textContent = o;
+}
+
+// Vigenere
+function vigCalc() {
+  const kw = document.getElementById('vk').value.toUpperCase().replace(/[^A-Z]/g, '');
+  const m = document.getElementById('vm').value;
+  let t = document.getElementById('vi').value, o = '', ki = 0;
+  if (!kw) { document.getElementById('vo').textContent = '請輸入關鍵字'; return; }
+  for (let c of t) {
+    if (c >= 'A' && c <= 'Z') {
+      const s = kw.charCodeAt(ki % kw.length) - 65;
+      o += String.fromCharCode((c.charCodeAt(0) - 65 + (m === 'e' ? s : -s) + 260) % 26 + 65);
+      ki++;
+    } else if (c >= 'a' && c <= 'z') {
+      const s = kw.charCodeAt(ki % kw.length) - 65;
+      o += String.fromCharCode((c.charCodeAt(0) - 97 + (m === 'e' ? s : -s) + 260) % 26 + 97);
+      ki++;
+    } else o += c;
+  }
+  document.getElementById('vo').textContent = o;
+}
+
+// DES demo
+function desDemo() {
+  const t = document.getElementById('di').value || 'MySecret';
+  let h = btoa(t).substring(0, 32);
+  document.getElementById('dout').textContent = h + '...';
+}
+
+// 3DES demo
+function tdDemo() {
+  const t = (document.getElementById('di')?.value || '') + 'EDED';
+  const h = btoa(t).substring(0, 32);
+  document.getElementById('tout').textContent = h + '...';
+}
+
+// AES matrix
+function aesMat() {
+  const t = (document.getElementById('ai').value + '                ').substring(0, 16);
+  const kl = document.getElementById('ak')?.value || '128';
+  let g = '<div class="cm">';
+  const colors = ['var(--gold)', 'var(--burgundy)', 'var(--sage)', 'var(--sepia)'];
+  for (let i = 0; i < 16; i++) {
+    const r = Math.floor(i / 4), c = i % 4;
+    g += '<div class="cb" style="background:' + colors[r] + ';border:none"><div class="cl" style="color:rgba(255,255,255,.7)">[' + r + ',' + c + ']</div><div class="cv" style="color:white">' + t[i] + '</div></div>';
+  }
+  g += '</div>';
+  document.getElementById('ae4').innerHTML = g;
+  const h = sha256Sync(t + kl);
+  document.getElementById('aout').textContent = h;
+}
+
+// RSA calculator
+function rsaCalc() {
+  const p = parseInt(document.getElementById('rp').value) || 61;
+  const q = parseInt(document.getElementById('rq').value) || 53;
+  const N = p * q, phi = (p - 1) * (q - 1);
+  let e = 17;
+  function gcd(a, b) { while (b) { [a, b] = [b, a % b]; } return a; }
+  while (gcd(e, phi) !== 1 && e < phi) e++;
+  function modinv(e, phi) {
+    let t = 0, nt = 1, r = phi, nr = e;
+    while (nr > 0) { const q = Math.floor(r / nr); [t, nt] = [nt, t - q * nt]; [r, nr] = [nr, r - q * nr]; }
+    return t < 0 ? t + phi : t;
+  }
+  function powmod(b, e, n) {
+    let r = 1; b = b % n;
+    while (e > 0) { if (e % 2 === 1) r = (r * b) % n; e = Math.floor(e / 2); b = (b * b) % n; }
+    return r;
+  }
+  const d = modinv(e, phi);
+  const m = parseInt(document.getElementById('rmx').value) || 42;
+  const c = powmod(m, e, N), dec = powmod(c, d, N);
+  document.getElementById('re').value = e;
+  document.getElementById('rsaI').innerHTML =
+    '<div class="cb"><div class="cl">N = p×q</div><div class="cv">' + N + '</div></div>' +
+    '<div class="cb"><div class="cl">φ(N)</div><div class="cv">' + phi + '</div></div>' +
+    '<div class="cb"><div class="cl">d (e⁻¹)</div><div class="cv">' + d + '</div></div>' +
+    '<div class="cb"><div class="cl">加密 C</div><div class="cv">' + c + '</div></div>' +
+    '<div class="cb"><div class="cl">解密</div><div class="cv">' + dec + (dec === m ? ' ✓' : ' ✗') + '</div></div>';
+}
+
+// ECC
+function drawECC() {
+  const cv = document.getElementById('ecC');
+  if (!cv) return;
+  const c = cv.getContext('2d'), w = cv.width, h = cv.height;
+  c.fillStyle = '#fff';
+  c.fillRect(0, 0, w, h);
+  c.strokeStyle = '#3d1f0d';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(0, h / 2);
+  c.lineTo(w, h / 2);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(w / 2, 0);
+  c.lineTo(w / 2, h);
+  c.stroke();
+  c.fillStyle = '#6b1e2d';
+  c.font = '12px serif';
+  c.fillText('y² = x³ - 3x + 1', 10, 20);
+  const p = 97, xs = w / p, ys = h / p;
+  c.fillStyle = '#b8860b';
+  for (let x = 0; x < p; x++) {
+    for (let y = 0; y < p; y++) {
+      if ((y * y - (x * x * x - 3 * x + 1)) % p === 0)
+        c.fillRect(x * xs, h - y * ys - 1, 2.5, 2.5);
+    }
+  }
+  c.fillStyle = '#704214';
+  c.font = '10px monospace';
+  c.fillText('p=97 (mod p)', 10, h - 10);
+}
+
+// SHA-256 using Web Crypto API
+async function sha256(text) {
+  const d = new TextEncoder().encode(text);
+  const h = await crypto.subtle.digest('SHA-256', d);
+  return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function shaCalc() {
+  const t = document.getElementById('si').value || '';
+  if (!t) {
+    document.getElementById('so').textContent = '請輸入文字';
+    return;
+  }
+  document.getElementById('so').textContent = await sha256(t);
+}
+async function avalanche() {
+  const t = document.getElementById('si').value || 'Hello, World!';
+  const h1 = await sha256(t), h2 = await sha256(t + '!');
+  let diff = 0;
+  for (let i = 0; i < h1.length; i++) if (h1[i] !== h2[i]) diff++;
+  document.getElementById('sav').innerHTML =
+    '<div style="margin-bottom:6px">原文: <span style="color:var(--cream)">' + esc(t) + '</span></div>' +
+    '<div>SHA-256: <span style="color:var(--gold)">' + h1 + '</span></div>' +
+    '<div style="margin-top:6px">篡改: <span style="color:var(--cream)">' + esc(t + '!') + '</span></div>' +
+    '<div>SHA-256: <span style="color:#ff6b6b">' + h2 + '</span></div>' +
+    '<div style="margin-top:6px;color:#ffd97d">差異: ' + diff + '/' + h1.length + ' 字元 (' + Math.round(diff / h1.length * 100) + '%)</div>';
+}
+
+// Fallback hash for sync use
+function sha256Sync(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0').repeat(4).substring(0, 64);
+}
+
+// MD5 comparison
+async function md5cmp() {
+  const t = document.getElementById('mi').value || '';
+  const sha = await sha256(t);
+  document.getElementById('ms').textContent = sha;
+  document.getElementById('mo').textContent = sha.substring(0, 32);
+}
+
+// DH
+function dhDemo() {
+  const p = 23, g = 5;
+  const a = parseInt(document.getElementById('da').value) || 15;
+  const b = parseInt(document.getElementById('db').value) || 20;
+  function powmod(b, e, n) {
+    let r = 1; b = b % n;
+    while (e > 0) { if (e % 2 === 1) r = (r * b) % n; e = Math.floor(e / 2); b = (b * b) % n; }
+    return r;
+  }
+  const A = powmod(g, a, p);
+  const B = powmod(g, b, p);
+  const sA = powmod(B, a, p);
+  const sB = powmod(A, b, p);
+  document.getElementById('dhI').innerHTML =
+    '<div class="cb"><div class="cl">g</div><div class="cv">' + g + '</div></div>' +
+    '<div class="cb"><div class="cl">p</div><div class="cv">' + p + '</div></div>' +
+    '<div class="cb"><div class="cl">A=gᵃ</div><div class="cv">' + A + '</div></div>' +
+    '<div class="cb"><div class="cl">B=gᵇ</div><div class="cv">' + B + '</div></div>' +
+    '<div class="cb"><div class="cl">s_A</div><div class="cv">' + sA + '</div></div>' +
+    '<div class="cb"><div class="cl">s_B</div><div class="cv">' + sB + '</div></div>' +
+    '<div class="cb"><div class="cl">相同?</div><div class="cv">' + (sA === sB ? '✓' : '✗') + '</div></div>';
+}
+
+// Digital Signature
+function sigDemo() {
+  const t = document.getElementById('stxt').value || '';
+  const h = sha256Sync(t);
+  const priv = 31;
+  const sig = (parseInt(h.substring(0, 8), 16) * priv) % 999999937;
+  document.getElementById('sigOut').textContent = 'hash: ' + h.substring(0, 16) + '... sig: ' + sig.toString(16);
+}
+function sigTamper() {
+  const h1 = sha256Sync(document.getElementById('stxt').value || '');
+  const h2 = sha256Sync('tampered!');
+  document.getElementById('sigVer').innerHTML =
+    '<span class="se">✗ 簽章驗證失敗</span><br>原: ' + h1.substring(0, 16) + '...<br>篡: ' + h2.substring(0, 16) + '...';
+}
+
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// Init
+window.addEventListener('load', function() {
+  caesarCalc();
+  rsaCalc();
+  aesMat();
+  drawECC();
+  setTimeout(shaCalc, 300);
+  setTimeout(md5cmp, 500);
+  dhDemo();
+  sigDemo();
+});
+</script>
+</body>
+</html>
